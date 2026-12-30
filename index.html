@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اپلیکیشن فلش‌کارت تعاملی الگوهای مکالمه</title>
+<style>
+  :root {
+    --c1: #FF69B4; /* صورتی باربی لایت */
+    --c2: #FF9993; /* قرمز مرجانی */
+    --c3: #FFB580; /* نارنجی */
+    --c4: #FFF7B5; /* زرد لایت */
+    --c5: #FFED80; /* زرد آفتابی */
+    --c6: #C5E99A; /* سبز لیمویی */
+    --c7: #80DCA8; /* سبز زمردی */
+    --c8: #80EAE3; /* فیروزه‌ای */
+    --c9: #80D9FF; /* آبی آسمانی */
+    --c10: #C69AF8; /* بنفش لایت */
+    --c11: #F4A6D7; /* صورتی پاستلی */
+    --bg: #FFFDF7;
+    --surface: #FFFDF7;
+    --text: #1e2433;
+    --muted: #5f697d;
+    --border: #FFED80;
+    --shadow: 0 12px 32px rgba(24, 32, 60, 0.09);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Vazirmatn, Tahoma, "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #FFFDF7;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.25s ease;
+  }
+
+  body.adhd-focus {
+    background: #141824;
+    color: #f1f5f9;
+  }
+  body.adhd-focus .top-bar,
+  body.adhd-focus .filter-bar,
+  body.adhd-focus .progress-wrap {
+    opacity: 0.2;
+    pointer-events: auto;
+  }
+  body.adhd-focus .top-bar:hover,
+  body.adhd-focus .filter-bar:hover {
+    opacity: 1;
+  }
+  body.adhd-focus .bottom-bar {
+    background: #1e2436;
+    border-color: #2e3750;
+  }
+
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 253, 247, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: opacity 0.25s ease;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .brand-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--c1), var(--c9));
+  }
+  .top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px #FFED80; }
+  .btn:active { transform: translateY(0); }
+  .btn.active {
+    background: #1e2433;
+    color: #FFFDF7;
+    border-color: #1e2433;
+  }
+  .btn-badge {
+    background: var(--c1);
+    color: #FFFDF7;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .btn-danger {
+    color: #b42318;
+    border-color: #fecdca;
+    background: #fef3f2;
+  }
+
+  .filter-bar {
+    max-width: 980px;
+    width: 100%;
+    margin: 14px auto 0;
+    padding: 0 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .select-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  select {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .stats-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .stat-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .progress-wrap {
+    max-width: 980px;
+    width: 100%;
+    margin: 10px auto 0;
+    padding: 0 18px;
+  }
+  .progress-track {
+    height: 8px;
+    background: #FFF7CC;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--c1), var(--c10), var(--c9), var(--c7));
+    transition: width 0.3s ease;
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 18px 110px;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  .card-stage {
+    width: 100%;
+    max-width: 820px;
+    perspective: 1600px;
+  }
+  .card-scene {
+    width: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card-scene.flipped {
+    transform: rotateY(180deg);
+  }
+  .flashcard {
+    width: 100%;
+    min-height: 440px;
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    background: var(--surface);
+    border: 3px solid var(--card-accent, var(--c1));
+    padding: 24px 26px;
+    position: relative;
+    cursor: pointer;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .flashcard.card-back {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    transform: rotateY(180deg);
+  }
+  .flashcard:hover {
+    box-shadow: 0 18px 42px rgba(24, 32, 60, 0.14);
+  }
+  body.adhd-focus .flashcard {
+    background: #FFFDF7;
+    color: #1e2433;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  .live-builder {
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    background: var(--card-tint, #FFFDF75fa);
+    border: 2px solid var(--builder-border, var(--card-accent, var(--c1)));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .live-builder-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .live-sentence {
+    font-size: 16.5px;
+    font-weight: 800;
+    line-height: 1.8;
+    color: #1e2433;
+  }
+  .live-sentence.ltr {
+    text-align: left;
+    font-size: 17.5px;
+  }
+  .slot-pill-highlight {
+    padding: 1px 7px;
+    border-radius: 8px;
+    border: 1.5px solid #FF69B4;
+    display: inline-block;
+    margin: 0 2px;
+  }
+  .slot-item.selected {
+    outline: 2.5px solid var(--slot-color, #1e2433);
+    background: #FFFDF7;
+    box-shadow: 0 0 0 3px #FFED80;
+    font-weight: 800;
+  }
+  .slot-box.active-slot {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    color: #1e2433;
+  }
+  .badge-outline {
+    background: #FFFDF7;
+    border: 1px solid var(--border);
+  }
+  .card-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: #FFFDF7;
+    color: #1e2433;
+    border-radius: 11px;
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .icon-btn:hover { background: #FFF7CC; }
+  .icon-btn.starred {
+    background: var(--c5);
+    border-color: #e5c935;
+    color: #5e4400;
+  }
+
+  .pattern-box {
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.75;
+    background: var(--card-tint, #FFFDF75fa);
+    border: 1px solid #FFED80;
+  }
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    text-align: left;
+  }
+  .pattern-box.ltr {
+    text-align: left;
+    font-size: 17px;
+  }
+
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .slot-box {
+    border-radius: 16px;
+    padding: 12px 14px;
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .slot-title {
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    color: #1e2433;
+  }
+  .slot-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .slot-item {
+    background: #FFFDF7;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    color: #1e2433;
+  }
+  .speak-mini {
+    border: none;
+    background: #FFF7CC;
+    color: #1e2433;
+    border-radius: 8px;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .speak-mini:hover { background: #FFED80; }
+
+  .card-footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px dashed #FFED80;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .status-chip {
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+  }
+  .status-know { background: var(--c7); color: #0c3d22; }
+  .status-dont { background: var(--c2); color: #5c1310; }
+  .status-review { background: var(--c5); color: #594300; }
+  .status-new { background: #FFF7CC; color: #5f4b00; }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    background: rgba(255, 253, 247, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    z-index: 20;
+  }
+  .nav-btn {
+    border: none;
+    border-radius: 13px;
+    padding: 10px 16px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+    color: #1e2433;
+  }
+  .nav-btn:hover { transform: translateY(-1px); filter: brightness(0.96); }
+  .btn-prev { background: #FFB580; border: 2px solid #FF69B4; }
+  .btn-next { background: #C69AF8; border: 2px solid #FF69B4; }
+  .btn-know { background: #80DCA8; border: 2px solid #FF69B4; }
+  .btn-dont { background: var(--c2); }
+  .btn-review { background: #FFED80; border: 2px solid #FF69B4; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #FFFDF7;
+    color: #1e2433;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 82vh;
+    overflow: auto;
+    padding: 20px 22px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 17px; }
+  .modal textarea {
+    width: 100%;
+    min-height: 120px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .note-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: #FFFDF7;
+  }
+  .note-item-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: #FFFDF7;
+    border-radius: 24px;
+    border: 2px dashed var(--border);
+    color: var(--muted);
+    width: 100%;
+    max-width: 600px;
+  }
+  .palette-strip {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>فلش‌کارت الگوهای مکالمه</span>
+  </div>
+  <div class="top-controls">
+    <button class="btn" id="btnNote">📝 یادداشت</button>
+    <button class="btn" id="btnReviewNotes">📚 مرور یادداشت‌ها <span class="btn-badge" id="notesCount">0</span></button>
+    <button class="btn" id="btnStarFilter">★ ستاره‌دارها</button>
+    <button class="btn" id="btnShuffle">🔀 Shuffle</button>
+    <button class="btn" id="btnAdhd">🎯 تمرکز ADHD</button>
+    <button class="btn btn-danger" id="btnReset">↺ ریست درس</button>
+  </div>
+</header>
+
+<section class="filter-bar">
+  <div class="select-group">
+    <select id="patternFilter" aria-label="فیلتر الگو">
+      <option value="all">همه الگوها (۱ تا ۸)</option>
+    </select>
+    <select id="lessonFilter" aria-label="فیلتر درس">
+      <option value="all">همه درس‌ها</option>
+    </select>
+    <select id="statusFilter" aria-label="فیلتر وضعیت">
+      <option value="all">همه وضعیت‌ها</option>
+      <option value="new">جدید</option>
+      <option value="know">بلدم</option>
+      <option value="review">نیاز به مرور</option>
+    </select>
+  </div>
+  <div class="stats-row" id="statsRow"></div>
+</section>
+
+<div class="progress-wrap">
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<main>
+  <div class="card-stage" id="cardStage"></div>
+</main>
+
+<footer class="bottom-bar">
+  <button class="nav-btn btn-prev" id="btnPrev">→ قبلی</button>
+  <button class="nav-btn btn-know" id="btnKnow">✓ بلدم</button>
+  <button class="nav-btn btn-review" id="btnNeedReview">⟳ نیاز به مرور</button>
+  <button class="nav-btn btn-next" id="btnNext">بعدی ←</button>
+</footer>
+
+<!-- مودال یادداشت کارت -->
+<div class="modal-backdrop" id="noteModal">
+  <div class="modal">
+    <h3 id="noteModalTitle">یادداشت برای این کارت</h3>
+    <textarea id="noteTextarea" placeholder="نکته، مثال شخصی یا ترجمهٔ خودت رو اینجا بنویس..."></textarea>
+    <div class="modal-actions">
+      <button class="btn" id="btnCloseNote">بستن</button>
+      <button class="btn active" id="btnSaveNote">ذخیره یادداشت</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال مرور یادداشت‌ها -->
+<div class="modal-backdrop" id="notesListModal">
+  <div class="modal">
+    <h3>مرور همه یادداشت‌ها</h3>
+    <div id="notesListBody"></div>
+    <div class="modal-actions">
+      <button class="btn" id="btnCloseNotesList">بستن</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const FAMILIES_44 = [
+  { name: "صورتی باربی", base: "#FF69B4", l1: "#FFB5D9", l2: "#FFCEE8", l3: "#FFD9ED" },
+  { name: "قرمز مرجانی", base: "#FF9993", l1: "#FFCFCC", l2: "#FFE6E4", l3: "#FFEBEA" },
+  { name: "نارنجی", base: "#FFB580", l1: "#FFDCC6", l2: "#FFE9DF", l3: "#FFEEE7" },
+  { name: "زرد لایت", base: "#FFF7B5", l1: "#FFFCDB", l2: "#FFFDEF", l3: "#FFFEF3" },
+  { name: "زرد آفتابی", base: "#FFED80", l1: "#FFF7CC", l2: "#FFF8DF", l3: "#FFFAE6" },
+  { name: "سبز لیمویی", base: "#C5E99A", l1: "#E2F4CD", l2: "#E9F7DC", l3: "#EEF9E4" },
+  { name: "سبز زمردی", base: "#80DCA8", l1: "#C0EED5", l2: "#CDF3DD", l3: "#D5F5E3" },
+  { name: "فیروزه‌ای", base: "#80EAE3", l1: "#C0F5F1", l2: "#CDF8F5", l3: "#D5F9F7" },
+  { name: "آبی آسمانی", base: "#80D9FF", l1: "#C0ECFF", l2: "#CDF1FF", l3: "#D5F3FF" },
+  { name: "بنفش لایت", base: "#C69AF8", l1: "#E3D1FC", l2: "#E9D9FD", l3: "#EEDFFD" },
+  { name: "صورتی پاستلی", base: "#F4A6D7", l1: "#F9D7EC", l2: "#FBDFF2", l3: "#FCE5F4" }
+];
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+const CARDS = [
+  // الگوی ۱
+  {
+    id: "p1-d1",
+    patternNo: 1,
+    patternTitle: "۱. توضیحِ دلیلِ دووجهی در زندگی واقعی",
+    lesson: "درس پایه",
+    enPattern: "What really builds [topic] isn't just [factor A], it's also [factor B].",
+    faPattern: "چیزی که واقعاً می‌سازه [موضوع] رو، نیست فقط [عامل A]، هست همچنین [عامل B].",
+    slots: [
+      { labelFa: "[topic]", labelEn: "[topic]", fa: ["اعتماد در یک محله","دوستی‌های خوب","کار تیمی","پیوندهای خانوادگی"], en: ["trust in a neighborhood","good friendships","teamwork","family bonds"] },
+      { labelFa: "[factor A]", labelEn: "[factor A]", fa: ["سنت‌های مشترک","سال‌ها شناختن همدیگر","علایق مشترک","لحظه‌های بزرگ زندگی"], en: ["shared traditions","knowing each other for years","common interests","big milestones"] },
+      { labelFa: "[factor B]", labelEn: "[factor B]", fa: ["لطف‌های کوچک روزمره","حاضر شدن در روزهای بد","چک‌این‌های صادقانه","ادب پایه"], en: ["small everyday favors","showing up on bad days","honest check-ins","basic politeness"] }
+    ]
+  },
+  {
+    id: "p1-l4",
+    patternNo: 1,
+    patternTitle: "۱. توضیحِ دلیلِ دووجهی در زندگی واقعی",
+    lesson: "درس ۴",
+    enPattern: "What really builds [topic] isn't just [factor A], it's also [factor B].",
+    faPattern: "چیزی که واقعاً می‌سازه [موضوع] رو، نیست فقط [عامل A]، هست همچنین [عامل B].",
+    slots: [
+      { labelFa: "[topic]", labelEn: "[topic]", fa: ["اعتماد در یک تیم","تاب‌آوری شغلی","رهبری خوب","وفاداری مشتری"], en: ["trust in a team","career resilience","good leadership","client loyalty"] },
+      { labelFa: "[factor A]", labelEn: "[factor A]", fa: ["مهارت‌های فنی","رزومهٔ قوی","تحویل سریع","قیمت‌های پایین"], en: ["technical skills","a strong resume","fast delivery","low prices"] },
+      { labelFa: "[factor B]", labelEn: "[factor B]", fa: ["ارتباط شفاف","پذیرفتن اشتباه","پیگیری مداوم","قضاوت کاربردی"], en: ["clear communication","owning mistakes","steady follow-through","practical judgment"] }
+    ]
+  },
+  {
+    id: "p1-l6",
+    patternNo: 1,
+    patternTitle: "۱. توضیحِ دلیلِ دووجهی در زندگی واقعی",
+    lesson: "درس ۶",
+    enPattern: "What really builds [topic] isn't just [factor A], it's also [factor B].",
+    faPattern: "چیزی که واقعاً می‌سازه [موضوع] رو، نیست فقط [عامل A]، هست همچنین [عامل B].",
+    slots: [
+      { labelFa: "[topic]", labelEn: "[topic]", fa: ["درک فرهنگی","سفرهای به‌یادماندنی","مهمان‌نوازی","احترام متقابل"], en: ["cultural understanding","memorable trips","hospitality","mutual respect"] },
+      { labelFa: "[factor A]", labelEn: "[factor A]", fa: ["جاذبه‌های معروف","کتاب‌های راهنما","هوای خوب","تاریخ مشترک"], en: ["famous landmarks","guidebooks","good weather","shared history"] },
+      { labelFa: "[factor B]", labelEn: "[factor B]", fa: ["گفتگوهای روزمره","امتحان کردن غذای محلی","کنجکاوی","فروتنی"], en: ["everyday conversations","trying local food","curiosity","humility"] }
+    ]
+  },
+  {
+    id: "p1-l8",
+    patternNo: 1,
+    patternTitle: "۱. توضیحِ دلیلِ دووجهی در زندگی واقعی",
+    lesson: "درس ۸",
+    enPattern: "What really builds [topic] isn't just [factor A], it's also [factor B].",
+    faPattern: "چیزی که واقعاً می‌سازه [موضوع] رو، نیست فقط [عامل A]، هست همچنین [عامل B].",
+    slots: [
+      { labelFa: "[topic]", labelEn: "[topic]", fa: ["امنیت مالی","شهرت قوی","رشد پایدار","وفاداری مشتری"], en: ["financial security","a strong reputation","steady growth","customer loyalty"] },
+      { labelFa: "[factor A]", labelEn: "[factor A]", fa: ["حقوق بالا","بازاریابی هوشمند","یک شانس خوب","قیمت‌های پایین"], en: ["a high salary","clever marketing","one lucky break","low prices"] },
+      { labelFa: "[factor B]", labelEn: "[factor B]", fa: ["هزینه‌های ثابت پایین","تحویل مداوم","ذخیرهٔ نقدی","خدمات صادقانه"], en: ["low fixed costs","consistent delivery","cash reserves","honest service"] }
+    ]
+  },
+  {
+    id: "p1-l10",
+    patternNo: 1,
+    patternTitle: "۱. توضیحِ دلیلِ دووجهی در زندگی واقعی",
+    lesson: "درس ۱۰",
+    enPattern: "What really builds [topic] isn't just [factor A], it's also [factor B].",
+    faPattern: "چیزی که واقعاً می‌سازه [موضوع] رو، نیست فقط [عامل A]، هست همچنین [عامل B].",
+    slots: [
+      { labelFa: "[topic]", labelEn: "[topic]", fa: ["یک اختراع ماندگار","اعتماد فناورانه","موفقیت در بازار","نوآوری واقعی"], en: ["a lasting invention","technological trust","market success","real innovation"] },
+      { labelFa: "[factor A]", labelEn: "[factor A]", fa: ["یک جرقهٔ الهام","طراحی هوشمند","هیاهوی رسانه‌ای","یک ثبت اختراع جسورانه"], en: ["one flash of inspiration","clever design","media hype","a bold patent"] },
+      { labelFa: "[factor B]", labelEn: "[factor B]", fa: ["پشتکار مداوم","مواد قابل‌اعتماد","پشتوانهٔ مالی","اصلاحات کاربردی"], en: ["steady perseverance","reliable materials","financial backing","practical refinements"] }
+    ]
+  },
+
+  // الگوی ۲
+  {
+    id: "p2-l2",
+    patternNo: 2,
+    patternTitle: "۲. پذیرشِ یک نکته مثبت و برگشت به واقعیت",
+    lesson: "درس ۲",
+    enPattern: "To be fair, [short concession], but [counter-observation] in [context].",
+    faPattern: "انصافاً، [امتیاز کوتاه]، اما [مشاهدهٔ مقابل] در [بافت].",
+    slots: [
+      { labelFa: "[امتیاز کوتاه]", labelEn: "[short concession]", fa: ["گروه‌چت‌ها ما را وصل نگه می‌دارند","دورکاری در رفت‌وآمد صرفه‌جویی می‌کند","خانواده‌های کوچک‌تر انعطاف‌پذیرند","سفر ذهن را باز می‌کند"], en: ["group chats keep us connected","remote work saves commuting","smaller families are flexible","travel broadens minds"] },
+      { labelFa: "[مشاهدهٔ مقابل]", labelEn: "[counter-observation]", fa: ["پیام‌های سریع به‌ندرت صمیمی به نظر می‌رسند","مردم می‌توانند احساس انزوا کنند","حمایت نازک‌تر است","ریشه‌ها دیرتر شکل می‌گیرند"], en: ["quick texts rarely feel personal","people can feel isolated","support is thinner","roots take longer to form"] },
+      { labelFa: "[بافت]", labelEn: "[context]", fa: ["ماه‌های شلوغ","شهرهای بزرگ","دوران سخت","زندگی مدرن"], en: ["busy months","huge cities","tough times","modern life"] }
+    ]
+  },
+  {
+    id: "p2-l4",
+    patternNo: 2,
+    patternTitle: "۲. پذیرشِ یک نکته مثبت و برگشت به واقعیت",
+    lesson: "درس ۴",
+    enPattern: "To be fair, [short concession], but [counter-observation] in [context].",
+    faPattern: "انصافاً، [امتیاز کوتاه]، اما [مشاهدهٔ مقابل] در [بافت].",
+    slots: [
+      { labelFa: "[امتیاز کوتاه]", labelEn: "[short concession]", fa: ["فریلنسری آزادی می‌دهد","شرکت‌های بزرگ ثبات می‌دهند","پروژه‌های جانبی چیز زیادی یاد می‌دهند","برنامه‌های سخت نظم را حفظ می‌کنند"], en: ["freelancing gives freedom","big companies offer stability","side projects teach a lot","strict schedules keep order"] },
+      { labelFa: "[مشاهدهٔ مقابل]", labelEn: "[counter-observation]", fa: ["نوسان درآمد می‌تواند استرس‌آور باشد","رشد می‌تواند کند به نظر برسد","انرژی کشیده می‌شود","خلاقیت می‌تواند محدود شود"], en: ["income swings can stress you out","growth can feel slow","energy gets stretched thin","creativity can feel boxed in"] },
+      { labelFa: "[بافت]", labelEn: "[context]", fa: ["مراحل اولیهٔ شغلی","بازارهای تنگ","فصل‌های شلوغ","پروژه‌های طولانی"], en: ["early career stages","tight markets","busy quarters","long projects"] }
+    ]
+  },
+  {
+    id: "p2-l6",
+    patternNo: 2,
+    patternTitle: "۲. پذیرشِ یک نکته مثبت و برگشت به واقعیت",
+    lesson: "درس ۶",
+    enPattern: "To be fair, [short concession], but [counter-observation] in [context].",
+    faPattern: "انصافاً، [امتیاز کوتاه]، اما [مشاهدهٔ مقابل] در [بافت].",
+    slots: [
+      { labelFa: "[امتیاز کوتاه]", labelEn: "[short concession]", fa: ["تورهای بسته‌بندی‌شده دردسر را کم می‌کنند","پروازهای ارزان درها را باز می‌کنند","اپلیکیشن‌ها منو را ترجمه می‌کنند","سفرهای انفرادی آزادی‌بخش‌اند"], en: ["packaged tours save hassle","budget flights open doors","apps translate menus","solo trips feel freeing"] },
+      { labelFa: "[مشاهدهٔ مقابل]", labelEn: "[counter-observation]", fa: ["لحظه‌های خودجوش را از دست می‌دهی","قوانین چمدان سخت می‌شوند","ظرافت هنوز گم می‌شود","هزینه‌ها می‌توانند سریع جمع شوند"], en: ["you miss spontaneous moments","luggage rules get strict","nuance still gets lost","costs can add up fast"] },
+      { labelFa: "[بافت]", labelEn: "[context]", fa: ["فصل اوج","شهرهای جدید","سفرهای طولانی","بازدیدهای اولین‌بار"], en: ["peak season","new cities","long journeys","first-time visits"] }
+    ]
+  },
+  {
+    id: "p2-l8",
+    patternNo: 2,
+    patternTitle: "۲. پذیرشِ یک نکته مثبت و برگشت به واقعیت",
+    lesson: "درس ۸",
+    enPattern: "To be fair, [short concession], but [counter-observation] in [context].",
+    faPattern: "انصافاً، [امتیاز کوتاه]، اما [مشاهدهٔ مقابل] در [بافت].",
+    slots: [
+      { labelFa: "[امتیاز کوتاه]", labelEn: "[short concession]", fa: ["اشتراک‌ها راحت به نظر می‌رسند","خرید عمده پول ذخیره می‌کند","کار فریلنس انعطاف‌پذیر است","وام‌ها کارها را سریع می‌کنند"], en: ["subscriptions feel convenient","buying in bulk saves money","freelance work is flexible","loans speed things up"] },
+      { labelFa: "[مشاهدهٔ مقابل]", labelEn: "[counter-observation]", fa: ["هزینه‌های کوچک سریع جمع می‌شوند","هزینه‌های انبار می‌توانند گاز بگیرند","درآمد نامنظم می‌ماند","بهره در بلندمدت آسیب می‌زند"], en: ["small charges add up fast","storage costs can bite","income stays uneven","interest hurts long term"] },
+      { labelFa: "[بافت]", labelEn: "[context]", fa: ["ماه‌های تنگ","آپارتمان‌های کوچک","بازارهای نامطمئن","مراحل اولیه"], en: ["tight months","small apartments","uncertain markets","early stages"] }
+    ]
+  },
+  {
+    id: "p2-l10",
+    patternNo: 2,
+    patternTitle: "۲. پذیرشِ یک نکته مثبت و برگشت به واقعیت",
+    lesson: "درس ۱۰",
+    enPattern: "To be fair, [short concession], but [counter-observation] in [context].",
+    faPattern: "انصافاً، [امتیاز کوتاه]، اما [مشاهدهٔ مقابل] در [بافت].",
+    slots: [
+      { labelFa: "[امتیاز کوتاه]", labelEn: "[short concession]", fa: ["گجت‌های جدید زمان ذخیره می‌کنند","اتوماسیون خطاها را کم می‌کند","مخترعان انفرادی سریع حرکت می‌کنند","ابزارهای ارزان دسترسی را گسترده می‌کنند"], en: ["new gadgets save time","automation cuts errors","solo inventors move fast","cheap tools widen access"] },
+      { labelFa: "[مشاهدهٔ مقابل]", labelEn: "[counter-observation]", fa: ["هزینه‌های راه‌اندازی هنوز می‌توانند گاز بگیرند","موارد لبه‌ای هنوز آنها را زمین می‌زنند","مقیاس‌پذیری سخت می‌شود","کیفیت به‌شدت متفاوت است"], en: ["setup costs can still bite","edge cases still trip them up","scaling gets tough","quality varies wildly"] },
+      { labelFa: "[بافت]", labelEn: "[context]", fa: ["بارهای کاری سنگین","شرایط سخت","عرضه‌های اولیه","بودجه‌های کوچک"], en: ["heavy workloads","harsh conditions","early rollouts","small budgets"] }
+    ]
+  },
+
+  // الگوی ۳
+  {
+    id: "p3-l2",
+    patternNo: 3,
+    patternTitle: "۳. جمع‌بندیِ تجربه‌محور (Part 2 و Part 3)",
+    lesson: "درس ۲",
+    enPattern: "In my experience, [noun phrase] works best when [practical condition].",
+    faPattern: "در تجربهٔ من، [عبارت اسمی] بهترین کار را می‌کند وقتی [شرط عملی].",
+    slots: [
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["رویدادهای محلی","کمک به همسایه‌ها","منتورینگ","فعالیت‌های گروهی"], en: ["community events","helping out neighbors","mentoring","group activities"] },
+      { labelFa: "[شرط عملی]", labelEn: "[practical condition]", fa: ["طبیعی به نظر برسد، نه اجباری","همه نقش مشخصی داشته باشند","به‌طور منظم اتفاق بیفتد","مردم ساده نگهش دارند"], en: ["it feels natural, not forced","everyone has a clear role","it happens regularly","people keep it simple"] }
+    ]
+  },
+  {
+    id: "p3-l6",
+    patternNo: 3,
+    patternTitle: "۳. جمع‌بندیِ تجربه‌محور (Part 2 و Part 3)",
+    lesson: "درس ۶",
+    enPattern: "In my experience, [noun phrase] works best when [practical condition].",
+    faPattern: "در تجربهٔ من، [عبارت اسمی] بهترین کار را می‌کند وقتی [شرط عملی].",
+    slots: [
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["سفرهای شهری کوتاه","اقامت در خانهٔ محلی","سفر گروهی","تبادلات فرهنگی"], en: ["city breaks","homestays","group travel","cultural exchanges"] },
+      { labelFa: "[شرط عملی]", labelEn: "[practical condition]", fa: ["جای انحراف باقی بگذاری","انتظارات روشن باشد","سرعت عجولانه نباشد","هر دو طرف گوش کنند"], en: ["you leave room for detours","expectations are clear","the pace isn't rushed","both sides listen"] }
+    ]
+  },
+  {
+    id: "p3-l8",
+    patternNo: 3,
+    patternTitle: "۳. جمع‌بندیِ تجربه‌محور (Part 2 و Part 3)",
+    lesson: "درس ۸",
+    enPattern: "In my experience, [noun phrase] works best when [practical condition].",
+    faPattern: "در تجربهٔ من، [عبارت اسمی] بهترین کار را می‌کند وقتی [شرط عملی].",
+    slots: [
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["اهداف پس‌انداز","مذاکرهٔ نرخ‌ها","اپلیکیشن‌های بودجه‌بندی","تغییر مسیر شغلی"], en: ["saving goals","negotiating rates","budgeting apps","career shifts"] },
+      { labelFa: "[شرط عملی]", labelEn: "[practical condition]", fa: ["خودکار بمانند","کف خود را بدانی","با عادت‌های واقعی جور باشند","اول آب را تست کنی"], en: ["they stay automatic","you know your floor","they match real habits","you test the waters first"] }
+    ]
+  },
+  {
+    id: "p3-l10",
+    patternNo: 3,
+    patternTitle: "۳. جمع‌بندیِ تجربه‌محور (Part 2 و Part 3)",
+    lesson: "درس ۱۰",
+    enPattern: "In my experience, [noun phrase] works best when [practical condition].",
+    faPattern: "در تجربهٔ من، [عبارت اسمی] بهترین کار را می‌کند وقتی [شرط عملی].",
+    slots: [
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["ابزارهای جدید","آزمایشگاه‌های مشارکتی","ارتقاهای قدم‌به‌قدم","عرضه‌های فناوری"], en: ["new tools","collaborative labs","step-by-step upgrades","tech rollouts"] },
+      { labelFa: "[شرط عملی]", labelEn: "[practical condition]", fa: ["یک گلوگاه واقعی را حل کنند","مردم آموزش شفاف بگیرند","بازخورد شکل نسخهٔ بعدی را بدهد","انتظارات واقع‌بینانه بمانند"], en: ["they solve a real bottleneck","people get clear training","feedback shapes the next draft","expectations stay realistic"] }
+    ]
+  },
+
+  // الگوی ۴
+  {
+    id: "p4-l1",
+    patternNo: 4,
+    patternTitle: "۴. شرطیِ طبیعی برای تغییرِ عادت‌ها",
+    lesson: "درس ۱",
+    enPattern: "If [subject] invested more in [noun phrase], we'd probably see [positive outcome].",
+    faPattern: "اگر [فاعل] بیشتر سرمایه‌گذاری می‌کرد در [عبارت اسمی]، احتمالاً می‌دیدیم [نتیجهٔ مثبت].",
+    slots: [
+      { labelFa: "[فاعل]", labelEn: "[subject]", fa: ["شهرها","شوراهای محلی","شرکت‌ها","مردم"], en: ["cities","local councils","companies","people"] },
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["حمل‌ونقل عمومی","انرژی پاک","سطل‌های بازیافت","فضای سبز"], en: ["public transport","clean energy","recycling bins","green spaces"] },
+      { labelFa: "[نتیجهٔ مثبت]", labelEn: "[positive outcome]", fa: ["هوای بسیار پاک‌تر","صدای ترافیک کمتر","قبض‌های پایین‌تر در بلندمدت","محله‌های سالم‌تر"], en: ["much cleaner air","less traffic noise","lower bills long term","healthier neighborhoods"] }
+    ]
+  },
+  {
+    id: "p4-l3",
+    patternNo: 4,
+    patternTitle: "۴. شرطیِ طبیعی برای تغییرِ عادت‌ها",
+    lesson: "درس ۳",
+    enPattern: "If [subject] invested more in [noun phrase], we'd probably see [positive outcome].",
+    faPattern: "اگر [فاعل] بیشتر سرمایه‌گذاری می‌کرد در [عبارت اسمی]، احتمالاً می‌دیدیم [نتیجهٔ مثبت].",
+    slots: [
+      { labelFa: "[فاعل]", labelEn: "[subject]", fa: ["مدارس","یادگیرندگان","والدین","مدیران"], en: ["schools","learners","parents","managers"] },
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["تمرین عملی","مرور با فاصله","بازخورد شفاف","زمان مطالعهٔ آرام"], en: ["hands-on practice","spaced review","clear feedback","quiet study time"] },
+      { labelFa: "[نتیجهٔ مثبت]", labelEn: "[positive outcome]", fa: ["حفظ بسیار بهتر","اعتمادبه‌نفس قوی‌تر","اشتباهات کمتر","پیشرفت سریع‌تر"], en: ["much better retention","stronger confidence","fewer mistakes","faster progress"] }
+    ]
+  },
+  {
+    id: "p4-l5",
+    patternNo: 4,
+    patternTitle: "۴. شرطیِ طبیعی برای تغییرِ عادت‌ها",
+    lesson: "درس ۵",
+    enPattern: "If [subject] invested more in [noun phrase], we'd probably see [positive outcome].",
+    faPattern: "اگر [فاعل] بیشتر سرمایه‌گذاری می‌کرد در [عبارت اسمی]، احتمالاً می‌دیدیم [نتیجهٔ مثبت].",
+    slots: [
+      { labelFa: "[فاعل]", labelEn: "[subject]", fa: ["مردم","مدارس","خانواده‌ها","محل‌های کار"], en: ["people","schools","families","workplaces"] },
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["تغذیهٔ پایه","روتین‌های خواب","حرکت منظم","چکاپ‌های پیشگیرانه"], en: ["basic nutrition","sleep routines","regular movement","preventive checkups"] },
+      { labelFa: "[نتیجهٔ مثبت]", labelEn: "[positive outcome]", fa: ["انرژی پایدارتر","روزهای بیماری کمتر","تمرکز بهتر","هزینه‌های بلندمدت پایین‌تر"], en: ["steadier energy","fewer sick days","better focus","lower long-term costs"] }
+    ]
+  },
+  {
+    id: "p4-l7",
+    patternNo: 4,
+    patternTitle: "۴. شرطیِ طبیعی برای تغییرِ عادت‌ها",
+    lesson: "درس ۷",
+    enPattern: "If [subject] invested more in [noun phrase], we'd probably see [positive outcome].",
+    faPattern: "اگر [فاعل] بیشتر سرمایه‌گذاری می‌کرد در [عبارت اسمی]، احتمالاً می‌دیدیم [نتیجهٔ مثبت].",
+    slots: [
+      { labelFa: "[فاعل]", labelEn: "[subject]", fa: ["مردم","مدارس","اتاق‌های خبر","خانواده‌ها"], en: ["people","schools","newsrooms","families"] },
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["سواد رسانه‌ای","عادت‌های راستی‌آزمایی","قالب‌های بدون تبلیغ","ساعت‌های بدون صفحه‌نمایش"], en: ["media literacy","fact-checking habits","ad-free formats","screen-free hours"] },
+      { labelFa: "[نتیجهٔ مثبت]", labelEn: "[positive outcome]", fa: ["خشم کمتر","تمرکز بهتر","انتخاب‌های آگاهانه‌تر","بحث‌های آرام‌تر"], en: ["less outrage","better focus","more informed choices","calmer discussions"] }
+    ]
+  },
+  {
+    id: "p4-l9",
+    patternNo: 4,
+    patternTitle: "۴. شرطیِ طبیعی برای تغییرِ عادت‌ها",
+    lesson: "درس ۹",
+    enPattern: "If [subject] invested more in [noun phrase], we'd probably see [positive outcome].",
+    faPattern: "اگر [فاعل] بیشتر سرمایه‌گذاری می‌کرد در [عبارت اسمی]، احتمالاً می‌دیدیم [نتیجهٔ مثبت].",
+    slots: [
+      { labelFa: "[فاعل]", labelEn: "[subject]", fa: ["مدارس","معلمان","خانواده‌ها","هیئت‌های آموزشی"], en: ["schools","teachers","families","education boards"] },
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["فعالیت‌های عملی","برنامه‌های درسی انعطاف‌پذیر","تشویق منظم","آموزش گروه‌های کوچک"], en: ["hands-on activities","flexible curricula","regular encouragement","small-group instruction"] },
+      { labelFa: "[نتیجهٔ مثبت]", labelEn: "[positive outcome]", fa: ["اعتمادبه‌نفس قوی‌تر","حفظ بهتر","ترک تحصیل کمتر","یادگیرندگان درگیرتر"], en: ["stronger confidence","better retention","fewer dropouts","more engaged learners"] }
+    ]
+  },
+
+  // الگوی ۵
+  {
+    id: "p5-l3",
+    patternNo: 5,
+    patternTitle: "۵. اشاره به مانعِ پنهان با ساختارِ تاکید",
+    lesson: "درس ۳",
+    enPattern: "What usually holds people back isn't [obstacle A]; it's [obstacle B].",
+    faPattern: "چیزی که معمولاً مردم را عقب نگه می‌دارد نیست [مانع A]؛ هست [مانع B].",
+    slots: [
+      { labelFa: "[مانع A]", labelEn: "[obstacle A]", fa: ["کمبود استعداد","نداشتن هیچ وقت آزاد","ندانستن مبانی","یک نمرهٔ بد"], en: ["a lack of talent","having zero free time","not knowing the basics","one bad score"] },
+      { labelFa: "[مانع B]", labelEn: "[obstacle B]", fa: ["روتین‌های ناپیوسته","ترس از مسخره به نظر رسیدن","عوض کردن برنامه‌ها زیاد","رد کردن مرور"], en: ["inconsistent routines","fear of looking silly","switching plans too often","skipping review"] }
+    ]
+  },
+
+  // الگوی ۶
+  {
+    id: "p6-l1",
+    patternNo: 6,
+    patternTitle: "۶. مقایسهِ کاربردیِ دو شیوه",
+    lesson: "درس ۱",
+    enPattern: "[Option A] is usually more effective than [Option B] when it comes to [topic].",
+    faPattern: "[گزینهٔ A] معمولاً مؤثرتر است از [گزینهٔ B] وقتی صحبت از [موضوع] باشد.",
+    slots: [
+      { labelFa: "[گزینهٔ A]", labelEn: "[Option A]", fa: ["کاهش ضایعات در خانه","اتوبوس‌های عمومی بهتر","محافظت از پارک‌های محلی","قوانین شفاف"], en: ["Cutting waste at home","Better public buses","Protecting local parks","Clear rules"] },
+      { labelFa: "[گزینهٔ B]", labelEn: "[Option B]", fa: ["روزهای پاکسازی بزرگ","فقط مالیات بر رانندگان","کاشتن درختان دیرتر","تبلیغات کوتاه"], en: ["big cleanup days","taxing drivers alone","planting trees later","short ads"] },
+      { labelFa: "[موضوع]", labelEn: "[topic]", fa: ["عادت‌های روزمره","ترافیک شهری","حیات‌وحش محلی","نتایج بلندمدت"], en: ["everyday habits","city traffic","local wildlife","long-term results"] }
+    ]
+  },
+  {
+    id: "p6-l3",
+    patternNo: 6,
+    patternTitle: "۶. مقایسهِ کاربردیِ دو شیوه",
+    lesson: "درس ۳",
+    enPattern: "[Option A] is usually more effective than [Option B] when it comes to [topic].",
+    faPattern: "[گزینهٔ A] معمولاً مؤثرتر است از [گزینهٔ B] وقتی صحبت از [موضوع] باشد.",
+    slots: [
+      { labelFa: "[گزینهٔ A]", labelEn: "[Option A]", fa: ["بلند حرف زدن","جلسات کوتاه روزانه","آموزش به دیگری","استفاده از مثال‌های واقعی"], en: ["Speaking out loud","Short daily sessions","Teaching someone else","Using real examples"] },
+      { labelFa: "[گزینهٔ B]", labelEn: "[Option B]", fa: ["بازخوانی منفعل","فشرده‌خوانی آخر هفته","کپی کردن یادداشت‌ها","قوانین جداافتاده"], en: ["passive rereading","weekend cramming","copying notes","isolated rules"] },
+      { labelFa: "[موضوع]", labelEn: "[topic]", fa: ["حافظهٔ بلندمدت","آمادگی امتحان","اعتمادبه‌نفس واقعی","تسلط بر مهارت"], en: ["long-term memory","exam prep","real confidence","skill mastery"] }
+    ]
+  },
+  {
+    id: "p6-l5",
+    patternNo: 6,
+    patternTitle: "۶. مقایسهِ کاربردیِ دو شیوه",
+    lesson: "درس ۵",
+    enPattern: "[Option A] is usually more effective than [Option B] when it comes to [topic].",
+    faPattern: "[گزینهٔ A] معمولاً مؤثرتر است از [گزینهٔ B] وقتی صحبت از [موضوع] باشد.",
+    slots: [
+      { labelFa: "[گزینهٔ A]", labelEn: "[Option A]", fa: ["پیاده‌روی‌های کوچک روزانه","آشپزی در خانه","تغییرات تدریجی","مبانی قدرتی"], en: ["Small daily walks","Cooking at home","Gradual changes","Strength basics"] },
+      { labelFa: "[گزینهٔ B]", labelEn: "[Option B]", fa: ["رژیم‌های سریع","دتوکس‌های افراطی","تمرین‌های تصادفی","حذف وعده‌ها"], en: ["crash diets","extreme detoxes","random workouts","skipping meals"] },
+      { labelFa: "[موضوع]", labelEn: "[topic]", fa: ["کنترل وزن بلندمدت","استقامت روزانه","پیوستگی","سلامت کلی"], en: ["long-term weight control","daily stamina","consistency","overall health"] }
+    ]
+  },
+  {
+    id: "p6-l7",
+    patternNo: 6,
+    patternTitle: "۶. مقایسهِ کاربردیِ دو شیوه",
+    lesson: "درس ۷",
+    enPattern: "[Option A] is usually more effective than [Option B] when it comes to [topic].",
+    faPattern: "[گزینهٔ A] معمولاً مؤثرتر است از [گزینهٔ B] وقتی صحبت از [موضوع] باشد.",
+    slots: [
+      { labelFa: "[گزینهٔ A]", labelEn: "[Option A]", fa: ["مصاحبه‌های طولانی","یک ویس سریع","منابع اولیه","گفتگوهای رودررو"], en: ["Long-form interviews","A quick voice note","Primary sources","Face-to-face chats"] },
+      { labelFa: "[گزینهٔ B]", labelEn: "[Option B]", fa: ["تردهای وایرال","دیوارهای متن طولانی","شایعات","پاسخ‌های گروهی"], en: ["viral threads","long text walls","rumors","group replies"] },
+      { labelFa: "[موضوع]", labelEn: "[topic]", fa: ["درک واقعی","شفافیت","اعتماد","پرهیز از دردسر"], en: ["real understanding","clarity","trust","avoiding drama"] }
+    ]
+  },
+  {
+    id: "p6-l9",
+    patternNo: 6,
+    patternTitle: "۶. مقایسهِ کاربردیِ دو شیوه",
+    lesson: "درس ۹",
+    enPattern: "[Option A] is usually more effective than [Option B] when it comes to [topic].",
+    faPattern: "[گزینهٔ A] معمولاً مؤثرتر است از [گزینهٔ B] وقتی صحبت از [موضوع] باشد.",
+    slots: [
+      { labelFa: "[گزینهٔ A]", labelEn: "[Option A]", fa: ["ترکیب وظایف بصری و عملی","چک‌این‌های دوره‌ای","پروژه‌های غنی‌شده","کار با همتایان"], en: ["Blending visual and hands-on tasks","Periodic check-ins","Enriched projects","Working with peers"] },
+      { labelFa: "[گزینهٔ B]", labelEn: "[Option B]", fa: ["حفظ طوطی‌وار","یک آزمون نهایی","برگه‌های کار بی‌فایده","مطالعهٔ منزوی"], en: ["rote memorization","one final test","busywork sheets","studying in isolation"] },
+      { labelFa: "[موضوع]", labelEn: "[topic]", fa: ["درک بلندمدت","اعتمادبه‌نفس","انگیزه","حل مسئلهٔ واقعی"], en: ["long-term understanding","confidence","motivation","real problem-solving"] }
+    ]
+  },
+
+  // الگوی ۷
+  {
+    id: "p7-l3",
+    patternNo: 7,
+    patternTitle: "۷. بازبینیِ دیدگاه با گذشت زمان",
+    lesson: "درس ۳",
+    enPattern: "Looking back, I used to think [old assumption], whereas now I see [updated view].",
+    faPattern: "به گذشته که نگاه می‌کنم، قبلاً فکر می‌کردم [فرض قدیمی]، در حالی که حالا می‌بینم [دیدگاه به‌روزشده].",
+    slots: [
+      { labelFa: "[فرض قدیمی]", labelEn: "[old assumption]", fa: ["استعداد بیشترین اهمیت را داشت","ساعت‌های بیشتر یعنی نتایج بهتر","گرامر باید اول بی‌عیب می‌بود","یک روش برای همه مناسب است"], en: ["talent mattered most","longer hours meant better results","grammar had to be perfect first","one method fits everyone"] },
+      { labelFa: "[دیدگاه به‌روزشده]", labelEn: "[updated view]", fa: ["عادت‌ها شما را جلوتر می‌برند","ریکاوری متمرکز هم به همان اندازه حیاتی است","شفافیت بر پیچیدگی غلبه می‌کند","انعطاف برنده است"], en: ["habits carry you further","focused recovery is just as vital","clarity beats complexity","flexibility wins"] }
+    ]
+  },
+
+  // الگوی ۸
+  {
+    id: "p8-l1",
+    patternNo: 8,
+    patternTitle: "۸. جمع‌بندیِ کاربردی برای سبک زندگی سالم",
+    lesson: "درس ۱",
+    enPattern: "At the end of the day, [noun phrase] comes down to [key factor].",
+    faPattern: "در نهایت، [عبارت اسمی] برمی‌گردد به [عامل کلیدی].",
+    slots: [
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["کمک به محیط زیست","زندگی سازگار با محیط","تمیز نگه داشتن پارک‌ها","کاهش آلودگی"], en: ["helping the environment","eco-friendly living","keeping parks clean","reducing pollution"] },
+      { labelFa: "[عامل کلیدی]", labelEn: "[key factor]", fa: ["روتین‌های روزمره","گزینه‌های کاربردی","مسئولیت مشترک","پیوستگی"], en: ["daily routines","practical options","shared responsibility","consistency"] }
+    ]
+  },
+  {
+    id: "p8-l5",
+    patternNo: 8,
+    patternTitle: "۸. جمع‌بندیِ کاربردی برای سبک زندگی سالم",
+    lesson: "درس ۵",
+    enPattern: "At the end of the day, [noun phrase] comes down to [key factor].",
+    faPattern: "در نهایت، [عبارت اسمی] برمی‌گردد به [عامل کلیدی].",
+    slots: [
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["سالم ماندن","مدیریت استرس","عادت‌های غذایی خوب","ریکاوری"], en: ["staying healthy","managing stress","good eating habits","recovery"] },
+      { labelFa: "[عامل کلیدی]", labelEn: "[key factor]", fa: ["روتین‌های واقع‌بینانه","اعتدال","گوش دادن به بدن","پیوستگی"], en: ["realistic routines","moderation","listening to your body","consistency"] }
+    ]
+  },
+  {
+    id: "p8-l7",
+    patternNo: 8,
+    patternTitle: "۸. جمع‌بندیِ کاربردی برای سبک زندگی سالم",
+    lesson: "درس ۷",
+    enPattern: "At the end of the day, [noun phrase] comes down to [key factor].",
+    faPattern: "در نهایت، [عبارت اسمی] برمی‌گردد به [عامل کلیدی].",
+    slots: [
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["به‌روز ماندن","ارتباط سالم","مدیریت هیاهوی آنلاین","اعتماد به اخبار"], en: ["staying well-informed","healthy communication","handling online noise","trusting the news"] },
+      { labelFa: "[عامل کلیدی]", labelEn: "[key factor]", fa: ["دوباره چک کردن منابع","لحن و زمان‌بندی","خودکنترلی","کنجکاوی"], en: ["double-checking sources","tone and timing","self-control","curiosity"] }
+    ]
+  },
+  {
+    id: "p8-l9",
+    patternNo: 8,
+    patternTitle: "۸. جمع‌بندیِ کاربردی برای سبک زندگی سالم",
+    lesson: "درس ۹",
+    enPattern: "At the end of the day, [noun phrase] comes down to [key factor].",
+    faPattern: "در نهایت، [عبارت اسمی] برمی‌گردد به [عامل کلیدی].",
+    slots: [
+      { labelFa: "[عبارت اسمی]", labelEn: "[noun phrase]", fa: ["آموزش خوب","حمایت از کودکان تیزهوش","تحصیل اجباری","ساختن عادت‌های مطالعه"], en: ["good education","supporting gifted kids","compulsory schooling","building study habits"] },
+      { labelFa: "[عامل کلیدی]", labelEn: "[key factor]", fa: ["معلمان واجد شرایط","راهنمایی شفاف","فضای رشد","حمایت مداوم"], en: ["qualified teachers","clear guidance","room to grow","consistent support"] }
+    ]
+  }
+];
+
+const STORAGE_KEY = "persian_en_pattern_flashcards_v1";
+let state = {
+  statuses: {}, // cardId -> "know" | "dont" | "review"
+  stars: {},    // cardId -> true
+  notes: {},    // cardId -> string
+  selectedSlots: {}, // cardId -> array of slot indices
+  starOnly: false,
+  adhd: false,
+  patternFilter: "all",
+  lessonFilter: "all",
+  statusFilter: "all"
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+let deck = [...CARDS];
+let currentIndex = 0;
+let isBack = false;
+let speechSeqCancel = false;
+
+// قانون سخت‌گیرانه:
+// - فقط رنگ اصلی (base) برای بردر
+// - فقط سه درجه لایت (l1: 70% سفید، l2: 80% سفید، l3: 85% سفید) برای بک‌گراند و سطوح غیربردر
+function getFamily(cardIdx) {
+  return FAMILIES_44[cardIdx % FAMILIES_44.length];
+}
+function getCardBorder(cardIdx) {
+  return getFamily(cardIdx).base;
+}
+function getSlotBorder(cardIdx, slotIdx) {
+  return FAMILIES_44[(cardIdx + slotIdx + 1) % FAMILIES_44.length].base;
+}
+function getSlotFill(cardIdx, slotIdx) {
+  const fam = FAMILIES_44[(cardIdx + slotIdx + 1) % FAMILIES_44.length];
+  const shades = [fam.l1, fam.l2, fam.l3];
+  return shades[(cardIdx + slotIdx) % shades.length];
+}
+
+function populateFilters() {
+  const pf = document.getElementById("patternFilter");
+  const patterns = [...new Map(CARDS.map(c => [c.patternNo, c.patternTitle])).entries()];
+  patterns.forEach(([no, title]) => {
+    const opt = document.createElement("option");
+    opt.value = String(no);
+    opt.textContent = title;
+    pf.appendChild(opt);
+  });
+
+  const lf = document.getElementById("lessonFilter");
+  const lessons = [...new Set(CARDS.map(c => c.lesson))];
+  lessons.forEach(l => {
+    const opt = document.createElement("option");
+    opt.value = l;
+    opt.textContent = l;
+    lf.appendChild(opt);
+  });
+}
+
+function applyFilters(keepOrder = false) {
+  let list = keepOrder ? deck.filter(Boolean) : [...CARDS];
+  if (state.starOnly) list = list.filter(c => state.stars[c.id]);
+  if (state.patternFilter !== "all") list = list.filter(c => String(c.patternNo) === state.patternFilter);
+  if (state.lessonFilter !== "all") list = list.filter(c => c.lesson === state.lessonFilter);
+  if (state.statusFilter !== "all") {
+    list = list.filter(c => (state.statuses[c.id] || "new") === state.statusFilter);
+  }
+  deck = list;
+  if (currentIndex >= deck.length) currentIndex = Math.max(0, deck.length - 1);
+  isBack = false;
+  render();
+}
+
+function updateStats() {
+  const know = CARDS.filter(c => state.statuses[c.id] === "know").length;
+  const dont = CARDS.filter(c => state.statuses[c.id] === "dont").length;
+  const rev = CARDS.filter(c => state.statuses[c.id] === "review").length;
+  const notesCount = Object.values(state.notes).filter(v => v && v.trim()).length;
+  document.getElementById("notesCount").textContent = notesCount;
+  document.getElementById("statsRow").innerHTML = `
+    <span class="stat-pill">کل: ${CARDS.length}</span>
+    <span class="stat-pill" style="background:#C0EED5; border-color:#80DCA8;">بلدم: ${know}</span>
+    <span class="stat-pill" style="background:#FFCFCC; border-color:#FF9993;">بلد نیستم: ${dont}</span>
+    <span class="stat-pill" style="background:#FFF7CC; border-color:#FFED80;">مرور: ${rev}</span>
+  `;
+  const pct = deck.length ? Math.round(((currentIndex + 1) / deck.length) * 100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+}
+
+function stopSpeech() {
+  speechSeqCancel = true;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function speakText(text, lang = "en-US") {
+  if (!("speechSynthesis" in window)) return;
+  stopSpeech();
+  speechSeqCancel = false;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+function speakSequential(items) {
+  if (!("speechSynthesis" in window) || !items.length) return;
+  stopSpeech();
+  speechSeqCancel = false;
+  let i = 0;
+  function next() {
+    if (speechSeqCancel || i >= items.length) return;
+    const u = new SpeechSynthesisUtterance(items[i].text);
+    u.lang = items[i].lang;
+    u.rate = 0.92;
+    u.onend = () => {
+      i++;
+      setTimeout(next, 260);
+    };
+    window.speechSynthesis.speak(u);
+  }
+  next();
+}
+
+function getSelectedIndices(card) {
+  const saved = state.selectedSlots[card.id];
+  if (Array.isArray(saved) && saved.length === card.slots.length) return saved;
+  return card.slots.map(() => 0);
+}
+
+function buildLiveSentence(card, side) {
+  const cardIdx = CARDS.findIndex(c => c.id === card.id);
+  const sel = getSelectedIndices(card);
+  let tpl = side === "back" ? card.enPattern : card.faPattern;
+  card.slots.forEach((slot, sIdx) => {
+    const idx = sel[sIdx] ?? 0;
+    const val = side === "back" ? slot.en[idx] : slot.fa[idx];
+    const label = side === "back" ? slot.labelEn : slot.labelFa;
+    const fam = FAMILIES_44[(cardIdx + sIdx + 1) % FAMILIES_44.length];
+    const pillBg = (cardIdx + sIdx) % 2 === 0 ? fam.l2 : fam.l3;
+    const pillBorder = (cardIdx + sIdx) % 2 === 0 ? fam.base : fam.l1;
+    const pill = `<span class="slot-pill-highlight" style="background:${pillBg}; border-color:${pillBorder};">${val}</span>`;
+    tpl = tpl.split(label).join(pill);
+  });
+  return tpl;
+}
+
+function buildPlainSentence(card) {
+  const sel = getSelectedIndices(card);
+  let tpl = card.enPattern;
+  card.slots.forEach((slot, sIdx) => {
+    const idx = sel[sIdx] ?? 0;
+    tpl = tpl.split(slot.labelEn).join(slot.en[idx]);
+  });
+  return tpl;
+}
+
+function renderSide(card, cardIdx, side) {
+  const fam = getFamily(cardIdx);
+  const accent = getCardBorder(cardIdx); // فقط base یا l1 برای بردر کارت
+  const tint = fam.l3; // روشن‌ترین درجه برای بک‌گراند live-builder
+  const builderBorder = fam.base;
+  const starred = !!state.stars[card.id];
+  const st = state.statuses[card.id] || "new";
+  const stMap = {
+    know: { text: "بلدم", cls: "status-know" },
+    dont: { text: "بلد نیستم", cls: "status-dont" },
+    review: { text: "نیاز به مرور", cls: "status-review" },
+    new: { text: "جدید", cls: "status-new" }
+  };
+  const sel = getSelectedIndices(card);
+  const isBackSide = side === "back";
+
+  const slotsHtml = card.slots.map((slot, sIdx) => {
+    const sColor = getSlotFill(cardIdx, sIdx); // فقط l2 یا l3 برای پس‌زمینه زیرشاخه
+    const sBorder = getSlotBorder(cardIdx, sIdx); // فقط base یا l1 برای بردر زیرشاخه
+    const slotFam = FAMILIES_44[(cardIdx + sIdx + 1) % FAMILIES_44.length];
+    const items = isBackSide ? slot.en : slot.fa;
+    const activeIdx = sel[sIdx] ?? 0;
+    const itemsHtml = items.map((txt, i) => {
+      const itemShade = i === activeIdx ? slotFam.l2 : slotFam.l3; // فقط l2 یا l3 برای گزینه‌ها
+      return `
+      <div class="slot-item ${isBackSide ? 'ltr' : ''} ${i === activeIdx ? 'selected' : ''}"
+           data-slot="${sIdx}" data-opt="${i}" data-side="${side}"
+           style="--slot-color:${sBorder}; background:${itemShade};">
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <strong style="font-size:11px;opacity:0.75;">${i + 1}.</strong>
+          <span>${txt}</span>
+        </span>
+        ${isBackSide ? `<button class="speak-mini" data-speak="${txt.replace(/"/g, '&quot;')}" title="تلفظ تکی">🔊</button>` : ''}
+      </div>
+    `;
+    }).join("");
+    return `
+      <div class="slot-box active-slot" style="background:${sColor}; border-color:${sBorder};">
+        <div class="slot-title">
+          <span class="${isBackSide ? 'ltr' : ''}">${isBackSide ? slot.labelEn : slot.labelFa}</span>
+          <span class="swatch" style="background:${slotFam.l2}; border:1.5px solid ${sBorder};"></span>
+        </div>
+        <div class="slot-items">${itemsHtml}</div>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <article class="flashcard ${isBackSide ? 'card-back' : 'card-front'}" data-side="${side}" style="--card-accent:${accent}; --card-tint:${tint}; --builder-border:${builderBorder};">
+      <div>
+        <div class="card-header">
+          <div class="card-meta">
+            <span class="badge" style="background:${fam.l2}; border:2px solid ${fam.base};">${card.patternTitle}</span>
+            <span class="badge badge-outline">${card.lesson}</span>
+            <span class="badge badge-outline">${isBackSide ? 'پشت کارت (English)' : 'روی کارت (فارسی)'}</span>
+          </div>
+          <div class="card-actions">
+            <button class="icon-btn btn-flip-card" title="برگرداندن کارت و تلفظ جمله کامل">↻ برگرداندن</button>
+            <button class="icon-btn btn-speak-live" title="تلفظ کل جمله ساخته‌شده">🔊 جمله</button>
+            <button class="icon-btn btn-speak-all" title="تلفظ ترتیبی">🔊 ترتیبی</button>
+            <button class="icon-btn btn-star-card ${starred ? 'starred' : ''}" title="ستاره کارت">${starred ? '★' : '☆'}</button>
+          </div>
+        </div>
+
+        <div class="live-builder">
+          <div class="live-builder-top">
+            <span>پیش‌نمایش زندهٔ جمله (live-builder)</span>
+            <span>${isBackSide ? 'English' : 'فارسی'}</span>
+          </div>
+          <div class="live-sentence ${isBackSide ? 'ltr' : ''}">${buildLiveSentence(card, side)}</div>
+        </div>
+
+        <div class="slots-grid">${slotsHtml}</div>
+      </div>
+
+      <div class="card-footer">
+        <div>
+          <span>کارت ${currentIndex + 1} از ${deck.length}</span>
+          <span style="margin:0 8px;">•</span>
+          <span>متغیرهای دلخواه را روی کارت انتخاب کن (نمی‌چرخد) • سپس <b>برگرداندن</b> یا <b>Space</b> تا انگلیسی شود و تلفظ شود</span>
+        </div>
+        <span class="status-chip ${stMap[st].cls}">${stMap[st].text}</span>
+      </div>
+    </article>
+  `;
+}
+
+function render() {
+  document.body.classList.toggle("adhd-focus", state.adhd);
+  document.getElementById("btnAdhd").classList.toggle("active", state.adhd);
+  document.getElementById("btnStarFilter").classList.toggle("active", state.starOnly);
+  updateStats();
+
+  const stage = document.getElementById("cardStage");
+  if (!deck.length) {
+    stage.innerHTML = `<div class="empty-state"><h3>هیچ کارتی با این فیلتر پیدا نشد</h3><p>فیلترها یا ستاره‌دارها را تغییر بده تا کارت‌ها نمایش داده شوند.</p></div>`;
+    return;
+  }
+
+  const card = deck[currentIndex];
+  const cardIdx = CARDS.findIndex(c => c.id === card.id);
+
+  stage.innerHTML = `
+    <div class="card-scene ${isBack ? 'flipped' : ''}" id="cardScene">
+      ${renderSide(card, cardIdx, "front")}
+      ${renderSide(card, cardIdx, "back")}
+    </div>
+  `;
+
+  stage.querySelectorAll(".flashcard").forEach(fc => {
+    fc.addEventListener("click", (e) => {
+      if (e.target.closest("button") || e.target.closest(".slot-item")) return;
+      flipCard(!isBack);
+    });
+  });
+
+  stage.querySelectorAll(".btn-flip-card").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      flipCard(!isBack);
+    });
+  });
+
+  stage.querySelectorAll(".btn-star-card").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.stars[card.id]) delete state.stars[card.id];
+      else state.stars[card.id] = true;
+      saveState();
+      render();
+    });
+  });
+
+  stage.querySelectorAll(".btn-speak-live").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakText(buildPlainSentence(card), "en-US");
+    });
+  });
+
+  stage.querySelectorAll(".btn-speak-all").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const seq = [{ text: card.enPattern.replace(/[\[\]]/g, ""), lang: "en-US" }];
+      card.slots.forEach(s => {
+        s.en.forEach(item => seq.push({ text: item, lang: "en-US" }));
+      });
+      speakSequential(seq);
+    });
+  });
+
+  stage.querySelectorAll(".slot-item").forEach(item => {
+    item.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (e.target.closest("[data-speak]")) return;
+      const sIdx = Number(item.getAttribute("data-slot"));
+      const optIdx = Number(item.getAttribute("data-opt"));
+      const side = item.getAttribute("data-side");
+      const currentSel = [...getSelectedIndices(card)];
+      currentSel[sIdx] = optIdx;
+      state.selectedSlots[card.id] = currentSel;
+      saveState();
+
+      render();
+      if (side === "back") {
+        speakText(card.slots[sIdx].en[optIdx], "en-US");
+      }
+    });
+  });
+
+  stage.querySelectorAll("[data-speak]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakText(btn.getAttribute("data-speak"), "en-US");
+    });
+  });
+}
+
+
+function flipCard(targetBack) {
+  isBack = targetBack;
+  const scene = document.getElementById("cardScene");
+  if (scene) scene.classList.toggle("flipped", isBack);
+  if (isBack && deck.length) {
+    const card = deck[currentIndex];
+    setTimeout(() => speakText(buildPlainSentence(card), "en-US"), 320);
+  }
+}
+
+function goPrev() {
+  if (!deck.length) return;
+  stopSpeech();
+  currentIndex = (currentIndex - 1 + deck.length) % deck.length;
+  isBack = false;
+  render();
+}
+function goNext() {
+  if (!deck.length) return;
+  stopSpeech();
+  currentIndex = (currentIndex + 1) % deck.length;
+  isBack = false;
+  render();
+}
+function setStatus(status) {
+  if (!deck.length) return;
+  const card = deck[currentIndex];
+  state.statuses[card.id] = status;
+  saveState();
+  render();
+}
+
+function shuffleDeck() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  currentIndex = 0;
+  isBack = false;
+  render();
+}
+
+// Event listeners
+document.getElementById("btnPrev").addEventListener("click", goPrev);
+document.getElementById("btnNext").addEventListener("click", goNext);
+document.getElementById("btnKnow").addEventListener("click", () => setStatus("know"));document.getElementById("btnNeedReview").addEventListener("click", () => setStatus("review"));
+document.getElementById("btnShuffle").addEventListener("click", shuffleDeck);
+
+document.getElementById("btnStarFilter").addEventListener("click", () => {
+  state.starOnly = !state.starOnly;
+  saveState();
+  applyFilters();
+});
+document.getElementById("btnAdhd").addEventListener("click", () => {
+  state.adhd = !state.adhd;
+  saveState();
+  render();
+});
+document.getElementById("btnReset").addEventListener("click", () => {
+  if (!confirm("وضعیت، ستاره‌ها و یادداشت‌های ذخیره شده پاک شوند؟")) return;
+  state = { statuses: {}, stars: {}, notes: {}, starOnly: false, adhd: false, patternFilter: "all", lessonFilter: "all", statusFilter: "all" };
+  document.getElementById("patternFilter").value = "all";
+  document.getElementById("lessonFilter").value = "all";
+  document.getElementById("statusFilter").value = "all";
+  saveState();
+  applyFilters();
+});
+
+document.getElementById("patternFilter").addEventListener("change", (e) => {
+  state.patternFilter = e.target.value;
+  applyFilters();
+});
+document.getElementById("lessonFilter").addEventListener("change", (e) => {
+  state.lessonFilter = e.target.value;
+  applyFilters();
+});
+document.getElementById("statusFilter").addEventListener("change", (e) => {
+  state.statusFilter = e.target.value;
+  applyFilters();
+});
+
+// Notes modals
+const noteModal = document.getElementById("noteModal");
+const notesListModal = document.getElementById("notesListModal");
+
+document.getElementById("btnNote").addEventListener("click", () => {
+  if (!deck.length) return;
+  const card = deck[currentIndex];
+  document.getElementById("noteModalTitle").textContent = `یادداشت: ${card.patternTitle} (${card.lesson})`;
+  document.getElementById("noteTextarea").value = state.notes[card.id] || "";
+  noteModal.classList.add("open");
+});
+document.getElementById("btnCloseNote").addEventListener("click", () => noteModal.classList.remove("open"));
+document.getElementById("btnSaveNote").addEventListener("click", () => {
+  if (!deck.length) return;
+  const card = deck[currentIndex];
+  const val = document.getElementById("noteTextarea").value.trim();
+  if (val) state.notes[card.id] = val;
+  else delete state.notes[card.id];
+  saveState();
+  updateStats();
+  noteModal.classList.remove("open");
+});
+
+document.getElementById("btnReviewNotes").addEventListener("click", () => {
+  const body = document.getElementById("notesListBody");
+  const entries = Object.entries(state.notes).filter(([,v]) => v && v.trim());
+  if (!entries.length) {
+    body.innerHTML = `<p style="color:#5f697d;">هنوز یادداشتی ثبت نشده است.</p>`;
+  } else {
+    body.innerHTML = entries.map(([id, text]) => {
+      const c = CARDS.find(x => x.id === id);
+      return `
+        <div class="note-item">
+          <div class="note-item-head">
+            <span>${c ? c.patternTitle + ' · ' + c.lesson : id}</span>
+          </div>
+          <div>${text.replace(/</g, "&lt;")}</div>
+        </div>
+      `;
+    }).join("");
+  }
+  notesListModal.classList.add("open");
+});
+document.getElementById("btnCloseNotesList").addEventListener("click", () => notesListModal.classList.remove("open"));
+
+// Keyboard support
+document.addEventListener("keydown", (e) => {
+  if (noteModal.classList.contains("open") || notesListModal.classList.contains("open")) {
+    if (e.key === "Escape") {
+      noteModal.classList.remove("open");
+      notesListModal.classList.remove("open");
+    }
+    return;
+  }
+  if (e.key === " ") {
+    e.preventDefault();
+    flipCard(!isBack);
+  } else if (e.key === "ArrowLeft") {
+    goNext();
+  } else if (e.key === "ArrowRight") {
+    goPrev();
+  } else if (e.key === "Escape") {
+    stopSpeech();
+    if (state.adhd) {
+      state.adhd = false;
+      saveState();
+      render();
+    }
+  }
+});
+
+// Init
+loadState();
+populateFilters();
+document.getElementById("patternFilter").value = state.patternFilter || "all";
+document.getElementById("lessonFilter").value = state.lessonFilter || "all";
+document.getElementById("statusFilter").value = state.statusFilter || "all";
+applyFilters();
+</script>
+</body>
+</html>
